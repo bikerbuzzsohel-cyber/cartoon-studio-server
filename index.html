@@ -111,12 +111,12 @@ tr:last-child td{border-bottom:none}
 .user-info{text-align:right}
 .user-name{font-weight:600;font-size:.9rem}
 .user-role{font-size:.7rem;color:var(--fg-muted);text-transform:uppercase}
-.auth-form{max-width:420px;margin:0 auto;padding:2rem}
-.auth-form h1{font-size:1.5rem;font-weight:700;margin-bottom:.5rem;text-align:center}
-.auth-form .subtitle{text-align:center;color:var(--fg-muted);margin-bottom:2rem}
-.auth-form .form-group{margin-bottom:1.25rem}
-.auth-form .error-msg{color:var(--err);font-size:.8rem;margin-top:.4rem;min-height:1.2em}
-.auth-form .btn{width:100%;justify-content:center;margin-top:.5rem}
+.auth-form{max-width:400px;margin:2rem auto;padding:2rem;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.auth-form h1{font-size:1.3rem;font-weight:700;margin-bottom:.5rem;text-align:center}
+.auth-form .subtitle{text-align:center;color:var(--fg-muted);margin-bottom:2rem;font-size:.9rem}
+.auth-form .form-group{margin-bottom:1.5rem}
+.auth-form .label{margin-bottom:.5rem}
+.auth-form .btn{width:100%;justify-content:center;padding:.75rem;margin-top:1rem}
 .divider{display:flex;align-items:center;gap:1rem;color:var(--fg-muted);font-size:.8rem;margin:1.5rem 0}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
 .secret-input-wrapper{position:relative}
@@ -131,7 +131,7 @@ tr:last-child td{border-bottom:none}
 <body>
 <div id="app">
   <!-- Auth Screen -->
-  <div id="authScreen" class="auth-form card" style="display:none">
+  <div id="authScreen" class="auth-form" style="display:none">
     <h1>🔐 অ্যাডমিন প্যানেল লগইন</h1>
     <p class="subtitle">Firebase Authentication দিয়ে সিকিউর অ্যাক্সেস</p>
     <div class="form-group">
@@ -425,7 +425,7 @@ function onAuthChange(user){
     loadLicenses();
   }else{
     currentUser = null;
-    authScreen.style.display = "flex";
+    authScreen.style.display = "block";
     mainApp.style.display = "none";
     authEmail.value = "";
     authPass.value = "";
