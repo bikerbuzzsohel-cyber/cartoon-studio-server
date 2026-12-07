@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cartoon Studio Pro - Admin Panel</title>
+<title>Cartoon Studio Pro - Admin Panel (Root)</title>
 <meta name="description" content="License management dashboard for Cartoon Studio Pro">
 <meta name="robots" content="noindex, nofollow">
 <style>
@@ -980,15 +980,16 @@ async function handleAddNewLicense() {
   );
 }
 
-// Random CCS-XXXX-XXXX-XXXX (unreserved base32-style chars, no O/I/0/1)
+// CCS-XXXX-XXXX-XXXX (unreserved base32-style chars, no O/I/0/1)
+// 12th char = check char যাতে studio.html-এর client-side checksum validate হয়
 const LICENSE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function genLicenseCode() {
-  const seg = () => {
-    let s = "";
-    for (let i = 0; i < 4; i++) s += LICENSE_ALPHABET[Math.floor(Math.random() * LICENSE_ALPHABET.length)];
-    return s;
-  };
-  return "CCS-" + seg() + "-" + seg() + "-" + seg();
+  let body = "";
+  for (let i = 0; i < 11; i++) body += LICENSE_ALPHABET[Math.floor(Math.random() * LICENSE_ALPHABET.length)];
+  let t = 0;
+  for (let i = 0; i < 11; i++) t = (t * 31 + LICENSE_ALPHABET.indexOf(body[i]) + 7) % 32;
+  const check = LICENSE_ALPHABET[t];
+  return "CCS-" + body.slice(0, 4) + "-" + body.slice(4, 8) + "-" + body.slice(8, 11) + check;
 }
 function regenNewCode() {
   document.getElementById("newCode").value = genLicenseCode();
