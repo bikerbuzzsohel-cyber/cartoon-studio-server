@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartoon Studio Pro - Admin Panel</title>
+<meta name="description" content="License management dashboard for Cartoon Studio Pro">
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --bg:#0b0f1a;--bg-elev:#111827;--card:#151d30;--border:#24304a;
+  --fg:#e8edf5;--fg-muted:#8b98b0;--accent:#22d3ee;--accent-dim:#06b6d4;
+  --ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--focus:#22d3ee;
+  --radius:10px;--radius-sm:6px;--shadow:0 10px 30px rgba(0,0,0,.35);
+  --font-sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --mono:'JetBrains Mono','Fira Code',monospace;
+}
+@media(prefers-color-scheme:light){
+  :root{--bg:#f8fafc;--bg-elev:#fff;--card:#fff;--border:#e2e8f0;--fg:#0f172a;--fg-muted:#64748b;--shadow:0 10px 30px rgba(15,23,42,.08);}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--fg);min-height:100vh;line-height:1.5}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+code,pre{font-family:var(--mono);font-size:.9em}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1rem;border-radius:var(--radius-sm);font-weight:600;font-size:.9rem;cursor:pointer;border:1px solid transparent;transition:.15s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#001a21}.btn-primary:hover:not(:disabled){background:var(--accent-dim)}
+.btn-ghost{background:transparent;color:var(--fg);border-color:var(--border)}.btn-ghost:hover:not(:disabled){background:var(--bg-elev)}
+.btn-danger{background:var(--err);color:#fff}.btn-danger:hover:not(:disabled){background:#dc2626}
+.btn-sm{padding:.35rem .7rem;font-size:.8rem}
+.input{width:100%;padding:.55rem .8rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg);font-size:.9rem;transition:.15s}
+.input:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(34,211,238,.15)}
+.input::placeholder{color:var(--fg-muted)}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b98b0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .7rem center;padding-right:2.5rem}
+.label{display:block;font-size:.8rem;font-weight:500;color:var(--fg-muted);margin-bottom:.3rem}
+.badge{display:inline-flex;align-items:center;padding:.15rem .5rem;border-radius:999px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.badge-active{background:rgba(34,197,94,.15);color:var(--ok)}
+.badge-blocked{background:rgba(239,68,68,.15);color:var(--err)}
+.badge-pending{background:rgba(245,158,11,.15);color:var(--warn)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+th{font-weight:600;color:var(--fg-muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;background:var(--bg-elev);position:sticky;top:0;z-index:1}
+tr:hover td{background:var(--bg-elev)}
+tr:last-child td{border-bottom:none}
+.empty-state{text-align:center;padding:3rem;color:var(--fg-muted)}
+.empty-state svg{width:48px;height:48px;margin-bottom:1rem;opacity:.5}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:1000;display:flex;flex-direction:column;gap:.5rem}
+.toast-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;box-shadow:var(--shadow);display:flex;align-items:center;gap:.75rem;min-width:280px;max-width:400px;animation:slideIn .3s ease}
+.toast-item.success{border-left:4px solid var(--ok)}
+.toast-item.error{border-left:4px solid var(--err)}
+.toast-item.warning{border-left:4px solid var(--warn)}
+@keyframes slideIn{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem;opacity:0;visibility:hidden;transition:.2s}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);width:100%;max-width:520px;max-height:90vh;overflow:auto;transform:scale(.95);transition:.2s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.modal-header h3{font-size:1.1rem;font-weight:600}
+.modal-body{padding:1.25rem}
+.modal-footer{display:flex;justify-content:flex-end;gap:.5rem;padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.grid{display:grid;gap:1rem}
+.grid-2{grid-template-columns:repeat(2,1fr)}@media(max-width:720px){.grid-2{grid-template-columns:1fr}}
+.grid-3{grid-template-columns:repeat(3,1fr)}@media(max-width:900px){.grid-3{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.grid-3{grid-template-columns:1fr}}
+.stat-card{padding:1.25rem}
+.stat-value{font-size:2rem;font-weight:700;color:var(--accent);line-height:1.2}
+.stat-label{font-size:.75rem;color:var(--fg-muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.25rem}
+.page-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
+.page-title{font-size:1.5rem;font-weight:700;background:linear-gradient(135deg,var(--accent),#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.search-box{position:relative;max-width:360px;flex:1}
+.search-box input{padding-left:2.5rem}
+.search-box svg{position:absolute;left:.85rem;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--fg-muted);pointer-events:none}
+.tabs{display:flex;gap:.25rem;border-bottom:1px solid var(--border);margin-bottom:1rem;overflow-x:auto}
+.tab{padding:.6rem 1rem;font-size:.85rem;font-weight:500;color:var(--fg-muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s;white-space:nowrap}
+.tab:hover{color:var(--fg)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.pagination{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.pagination button{padding:.4rem .7rem}
+.pagination .page-info{color:var(--fg-muted);font-size:.8rem}
+.device-tag{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .5rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.75rem}
+.device-tag.pc{border-color:rgba(34,211,238,.3);color:var(--accent)}
+.device-tag.phone{border-color:rgba(168,85,247,.3);color:#a855f7}
+.actions-cell{display:flex;gap:.35rem;flex-wrap:wrap}
+.copy-btn{background:var(--bg);border:1px solid var(--border);color:var(--fg-muted);padding:.25rem .5rem;border-radius:var(--radius-sm);font-size:.7rem;cursor:pointer}
+.copy-btn:hover{background:var(--bg-elev);color:var(--accent);border-color:var(--accent)}
+.loading{display:flex;align-items:center;justify-content:center;padding:3rem;color:var(--fg-muted)}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:380px;max-width:100%;background:var(--card);border-left:1px solid var(--border);z-index:300;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column}
+.drawer.open{transform:translateX(0)}
+.drawer-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.drawer-body{flex:1;overflow:auto;padding:1.25rem}
+.drawer-footer{padding:1rem 1.25rem;border-top:1px solid var(--border)}
+.key-value{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.key-value:last-child{border-bottom:none}
+.key-value .key{color:var(--fg-muted)}
+.key-value .value{font-family:var(--mono);word-break:break-all;text-align:right;max-width:60%}
+.confirm-dialog{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;max-width:400px;margin:auto}
+.confirm-dialog h4{margin-bottom:.5rem}
+.confirm-dialog p{color:var(--fg-muted);margin-bottom:1.5rem;font-size:.9rem}
+.confirm-actions{display:flex;justify-content:flex-end;gap:.5rem}
+.footer{margin-top:2rem;padding:1.5rem;text-align:center;color:var(--fg-muted);font-size:.8rem;border-top:1px solid var(--border)}
+.footer a{color:var(--accent)}
+.container{max-width:1400px;margin:0 auto;padding:1.5rem}
+.header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.15rem}
+.logo svg{width:28px;height:28px;color:var(--accent)}
+.user-menu{display:flex;align-items:center;gap:1rem}
+.user-info{text-align:right}
+.user-name{font-weight:600;font-size:.9rem}
+.user-role{font-size:.7rem;color:var(--fg-muted);text-transform:uppercase}
+.auth-form{max-width:400px;margin:2rem auto;padding:2rem;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.auth-form h1{font-size:1.3rem;font-weight:700;margin-bottom:.5rem;text-align:center}
+.auth-form .subtitle{text-align:center;color:var(--fg-muted);margin-bottom:2rem;font-size:.9rem}
+.auth-form .form-group{margin-bottom:1.5rem}
+.auth-form .label{margin-bottom:.5rem}
+.auth-form .btn{width:100%;justify-content:center;padding:.75rem;margin-top:1rem}
+.divider{display:flex;align-items:center;gap:1rem;color:var(--fg-muted);font-size:.8rem;margin:1.5rem 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.secret-input-wrapper{position:relative}
+.secret-input-wrapper .toggle{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--fg-muted);cursor:pointer;font-size:.8rem;padding:.2rem}
+.secret-input-wrapper .toggle:hover{color:var(--accent)}
+@media(max-width:640px){.header{flex-direction:column;align-items:flex-start}.user-menu{width:100%;justify-content:space-between}.drawer{width:100%}.page-header{flex-direction:column;align-items:stretch}.search-box{max-width:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+  <!-- Auth Screen -->
+  <div id="authScreen" class="auth-form" style="display:none">
+    <h1>🔐 অ্যাডমিন প্যানেল লগইন</h1>
+    <p class="subtitle">Firebase Authentication দিয়ে সিকিউর অ্যাক্সেস</p>
+    <div class="form-group">
+      <label class="label" for="authEmail">ইমেইল ঠিকানা</label>
+      <input type="email" id="authEmail" class="input" placeholder="admin@example.com" autocomplete="email" required>
+      <div class="error-msg" id="emailError"></div>
+    </div>
+    <div class="form-group">
+      <label class="label" for="authPass">পাসওয়ার্ড</label>
+      <div class="secret-input-wrapper">
+        <input type="password" id="authPass" class="input" placeholder="••••••••" autocomplete="current-password" required>
+        <button type="button" class="toggle" id="togglePass" aria-label="Show password">👁️</button>
+      </div>
+      <div class="error-msg" id="passError"></div>
+    </div>
+    <button class="btn btn-primary" id="btnLogin" disabled>সাইন ইন করুন</button>
+    <p id="authStatus" style="margin-top:1rem;text-align:center;font-size:.85rem;color:var(--fg-muted)"></p>
+  </div>
+
+  <!-- Main App (hidden until auth) -->
+  <div id="mainApp" style="display:none">
+    <header class="header">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Cartoon Studio Pro — Admin
+      </div>
+      <div class="user-menu">
+        <button class="btn btn-primary btn-sm" id="btnAddNew" style="margin-right:.5rem">+ নতুন লাইসেন্স</button>
+        <div class="user-info">
+          <div class="user-name" id="userName">—</div>
+          <div class="user-role" id="userRole">—</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnLogout">লগআউট</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">লাইসেন্স ম্যানেজমেন্ট</h1>
+          <p style="color:var(--fg-muted);font-size:.85rem;margin-top:.25rem">রিডিম কোড, ওয়নার, ডিভাইস ও স্ট্যাটাস নিয়ন্ত্রণ</p>
+        </div>
+        <div class="search-box" style="max-width:400px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="search" id="searchInput" class="input" placeholder="কোড, নাম, ইমেইল, ফোন দিয়ে খুঁজুন..." aria-label="Search licenses">
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="grid grid-3" style="margin-bottom:1.5rem" id="statsRow">
+        <div class="card stat-card"><div class="stat-value" id="statTotal">—</div><div class="stat-label">Total Licenses</div></div>
+        <div class="card stat-card"><div class="stat-value" id="statActive">—</div><div class="stat-label">Active</div></div>
+        <div class="card stat-card"><div class="stat-value" id="statBlocked">—</div><div class="stat-label">Blocked</div></div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" role="tablist" id="tabs">
+        <button class="tab active" role="tab" data-tab="all" aria-selected="true">সব</button>
+        <button class="tab" role="tab" data-tab="active" aria-selected="false">Active</button>
+        <button class="tab" role="tab" data-tab="pending" aria-selected="false">Pending</button>
+        <button class="tab" role="tab" data-tab="blocked" aria-selected="false">Blocked</button>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="table-wrap">
+          <table id="licenseTable" role="grid">
+            <thead>
+              <tr>
+                <th scope="col" style="width:140px">কোড</th>
+                <th scope="col" style="width:180px">ওয়নার</th>
+                <th scope="col">স্ট্যাটাস</th>
+                <th scope="col" style="width:160px">ডিভাইস</th>
+                <th scope="col" style="width:140px">আপডেট</th>
+                <th scope="col" style="width:140px">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+          <p>কোনো লাইসেন্স পাওয়া যায়নি</p>
+        </div>
+        <div class="loading" id="loadingState" style="display:none"><div class="spinner"></div></div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination">
+        <button class="btn btn-ghost btn-sm" id="prevPage" disabled>← আগের</button>
+        <span class="page-info" id="pageInfo">Page 1 / 1</span>
+        <button class="btn btn-ghost btn-sm" id="nextPage" disabled>পরবর্তী →</button>
+      </div>
+    </main>
+
+    <footer class="footer container">
+      Cartoon Studio Pro Admin Panel — Built with Firebase & Vanilla JS — <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Details</h3>
+      <button class="btn btn-ghost btn-sm" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- Device Detail Drawer -->
+<div class="drawer" id="deviceDrawer" aria-label="Device details">
+  <div class="drawer-header">
+    <h3 style="font-size:1rem">ডিভাইস বিবরণ</h3>
+    <button class="btn btn-ghost btn-sm" id="drawerClose">✕ বন্ধ</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-footer">
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button class="btn btn-danger btn-sm" id="btnRevokeDevice">🗑️ ডিভাইস রিভোক</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast" id="toastContainer"></div>
+
+<!-- Firebase SDKs (CDN) -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, doc, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// ============ CONFIGURATION ============
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCD3tQEt_1A9NYc0_eTTNd0myfZyKlQ6W0",
+  authDomain: "cartoon-studio-server.firebaseapp.com",
+  databaseURL: "https://cartoon-studio-server-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "cartoon-studio-server",
+  storageBucket: "cartoon-studio-server.firebasestorage.app",
+  messagingSenderId: "1078680427045",
+  appId: "1:1078680427045:web:2fda1c1c49a62304cf3dcc"
+};
+
+// Admin emails (superadmin)
+const SUPERADMIN_EMAILS = ["bikerbuzzsohel@gmail.com"];
+
+// ============ INIT ============
+const app = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// Persistence
+setPersistence(auth, browserLocalPersistence).catch(console.error);
+
+// ============ STATE ============
+let currentUser = null;
+let userRole = "admin";
+let allLicenses = [];
+let filteredLicenses = [];
+let currentTab = "all";
+let searchQuery = "";
+let currentPage = 1;
+const PAGE_SIZE = 20;
+let lastDoc = null;
+let firstDoc = null;
+let docCache = new Map(); // page -> {first, last, data}
+
+// ============ DOM ELEMENTS ============
+const authScreen = document.getElementById("authScreen");
+const mainApp = document.getElementById("mainApp");
+const btnLogin = document.getElementById("btnLogin");
+const btnLogout = document.getElementById("btnLogout");
+const authEmail = document.getElementById("authEmail");
+const authPass = document.getElementById("authPass");
+const togglePass = document.getElementById("togglePass");
+const emailError = document.getElementById("emailError");
+const passError = document.getElementById("passError");
+const authStatus = document.getElementById("authStatus");
+const userNameEl = document.getElementById("userName");
+const userRoleEl = document.getElementById("userRole");
+const searchInput = document.getElementById("searchInput");
+const tabsEl = document.getElementById("tabs");
+const tableBody = document.getElementById("tableBody");
+const emptyState = document.getElementById("emptyState");
+const loadingState = document.getElementById("loadingState");
+const statTotal = document.getElementById("statTotal");
+const statActive = document.getElementById("statActive");
+const statBlocked = document.getElementById("statBlocked");
+const prevPage = document.getElementById("prevPage");
+const nextPage = document.getElementById("nextPage");
+const pageInfo = document.getElementById("pageInfo");
+const modalOverlay = document.getElementById("modalOverlay");
+const modalClose = document.getElementById("modalClose");
+const modalTitle = document.getElementById("modalTitle");
+const modalBody = document.getElementById("modalBody");
+const modalFooter = document.getElementById("modalFooter");
+const deviceDrawer = document.getElementById("deviceDrawer");
+const drawerClose = document.getElementById("drawerClose");
+const drawerBody = document.getElementById("drawerBody");
+const btnRevokeDevice = document.getElementById("btnRevokeDevice");
+const toastContainer = document.getElementById("toastContainer");
+
+// ============ UTILITIES ============
+const $ = (sel, ctx=document) => ctx.querySelector(sel);
+const $$ = (sel, ctx=document) => [...ctx.querySelectorAll(sel)];
+
+function showToast(message, type="success", duration=4000){
+  const el = document.createElement("div");
+  el.className = `toast-item ${type}`;
+  el.innerHTML = `<span>${message}</span><button class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+  toastContainer.appendChild(el);
+  setTimeout(()=>el.remove(), duration);
+}
+
+function formatDate(ts){
+  if(!ts) return "—";
+  const d = ts instanceof Timestamp ? ts.toDate() : new Date(ts);
+  return d.toLocaleString("bn-BD", {dateStyle:"medium", timeStyle:"short"});
+}
+
+function formatRelative(ts){
+  if(!ts) return "—";
+  const d = ts instanceof Timestamp ? ts.toDate() : new Date(ts);
+  const diff = Date.now() - d.getTime();
+  const days = Math.floor(diff/864e5);
+  if(days>30) return formatDate(ts);
+  if(days>0) return `${days} দিন আগে`;
+  const hrs = Math.floor(diff/36e5);
+  if(hrs>0) return `${hrs} ঘণ্টা আগে`;
+  const mins = Math.floor(diff/6e4);
+  return mins>0 ? `${mins} মিনিট আগে` : "একসেকেন্ড আগে";
+}
+
+function escapeHtml(str){
+  if(!str) return "";
+  return String(str).replace(/[&<>"']/g, s=>({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[s]));
+}
+
+function truncate(str, len=20){
+  if(!str) return "";
+  return str.length>len ? str.slice(0,len)+"…" : str;
+}
+
+// ============ AUTH ============
+async function handleLogin(){
+  const email = authEmail.value.trim();
+  const password = authPass.value;
+  emailError.textContent = "";
+  passError.textContent = "";
+  authStatus.textContent = "";
+  btnLogin.disabled = true;
+  btnLogin.textContent = "সাইন ইন হচ্ছে...";
+
+  try{
+    await signInWithEmailAndPassword(auth, email, password);
+    // onAuthStateChanged will handle the rest
+  }catch(err){
+    btnLogin.disabled = false;
+    btnLogin.textContent = "সাইন ইন করুন";
+    if(err.code==="auth/user-not-found" || err.code==="auth/wrong-password" || err.code==="auth/invalid-credential"){
+      passError.textContent = "ইমেইল বা পাসওয়ার্ড ভুল।";
+    }else if(err.code==="auth/too-many-requests"){
+      passError.textContent = "অনেক محاولة হয়েছে। একটু সময় পর চেষ্টা করুন।";
+    }else{
+      passError.textContent = err.message;
+    }
+  }
+}
+
+async function handleLogout(){
+  try{
+    await signOut(auth);
+  }catch(err){
+    showToast("লগআউট ব্যর্থ: "+err.message, "error");
+  }
+}
+
+function onAuthChange(user){
+  if(user){
+    currentUser = user;
+    userRole = SUPERADMIN_EMAILS.includes(user.email) ? "superadmin" : "admin";
+    userNameEl.textContent = user.displayName || user.email.split("@")[0];
+    userRoleEl.textContent = userRole === "superadmin" ? "Super Admin" : "Admin";
+    authScreen.style.display = "none";
+    mainApp.style.display = "block";
+    loadStats();
+    loadLicenses();
+  }else{
+    currentUser = null;
+    authScreen.style.display = "block";
+    mainApp.style.display = "none";
+    authEmail.value = "";
+    authPass.value = "";
+    btnLogin.disabled = true;
+    btnLogin.textContent = "সাইন ইন করুন";
+  }
+}
+
+authEmail.addEventListener("input", validateAuthForm);
+authPass.addEventListener("input", validateAuthForm);
+btnLogin.addEventListener("click", handleLogin);
+btnLogout.addEventListener("click", handleLogout);
+togglePass.addEventListener("click", ()=>{
+  const type = authPass.type === "password" ? "text" : "password";
+  authPass.type = type;
+  togglePass.textContent = type === "password" ? "👁️" : "🙈";
+});
+authEmail.addEventListener("keydown", e=>e.key==="Enter" && authPass.focus());
+authPass.addEventListener("keydown", e=>e.key==="Enter" && !btnLogin.disabled && handleLogin());
+
+function validateAuthForm(){
+  const ok = authEmail.value.includes("@") && authPass.value.length >= 6;
+  btnLogin.disabled = !ok;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) await initializeSystem(user);
+  onAuthChange(user);
+});
+
+// Add event listener for New License button
+const btnAddNew = document.getElementById("btnAddNew");
+btnAddNew.addEventListener("click", handleAddNewLicense);
+
+// ============ DATA FETCHING ============
+async function loadStats(){
+  try{
+    const snap = await getDocs(collection(db, "licenses"));
+    let total=0, active=0, blocked=0;
+    snap.forEach(d=>{total++; const s=d.data().status; if(s==="active")active++; else if(s==="blocked")blocked++;});
+    statTotal.textContent = total;
+    statActive.textContent = active;
+    statBlocked.textContent = blocked;
+  }catch(err){
+    console.error("Stats load error:", err);
+  }
+}
+
+function buildBaseQuery(){
+  let q = collection(db, "licenses");
+  const constraints = [orderBy("createdAt", "desc")];
+  if(currentTab !== "all"){
+    constraints.unshift(where("status", "==", currentTab));
+  }
+  return query(q, ...constraints);
+}
+
+async function loadLicenses(forceRefresh=false){
+  if(!forceRefresh && docCache.has(currentPage)){
+    const cached = docCache.get(currentPage);
+    renderLicenses(cached.data);
+    updatePagination(cached.first, cached.last);
+    return;
+  }
+
+  loadingState.style.display = "flex";
+  tableBody.style.display = "none";
+  emptyState.style.display = "none";
+
+  try{
+    let q = buildBaseQuery();
+    q = query(q, limit(PAGE_SIZE + 1)); // +1 to check if next page exists
+
+    if(currentPage > 1 && docCache.has(currentPage - 1)){
+      const prev = docCache.get(currentPage - 1);
+      if(prev.last) q = query(q, startAfter(prev.last));
+    }
+
+    const snap = await getDocs(q);
+    const docs = snap.docs;
+
+    const hasNext = docs.length > PAGE_SIZE;
+    const data = docs.slice(0, PAGE_SIZE).map(d=>({id:d.id, ...d.data()}));
+
+    const first = data.length ? data[0] : null;
+    const last = data.length ? data[data.length-1] : null;
+
+    docCache.set(currentPage, {first, last, data, hasNext});
+    if(docCache.size > 10) docCache.delete(Math.min(...docCache.keys())); // simple LRU
+
+    renderLicenses(data);
+    updatePagination(first, last, hasNext);
+  }catch(err){
+    console.error("Load licenses error:", err);
+    showToast("লোড ব্যর্থ: " + err.message, "error");
+    emptyState.style.display = "block";
+    emptyState.querySelector("p").textContent = "ত্রুটি: " + err.message;
+  }finally{
+    loadingState.style.display = "none";
+  }
+}
+
+function renderLicenses(licenses){
+  if(!licenses.length){
+    tableBody.style.display = "none";
+    emptyState.style.display = "block";
+    return;
+  }
+  emptyState.style.display = "none";
+  tableBody.style.display = "";
+
+  // Apply search filter
+  const q = searchQuery.toLowerCase();
+  const filtered = q ? licenses.filter(l=>
+    l.code?.toLowerCase().includes(q) ||
+    l.owner?.name?.toLowerCase().includes(q) ||
+    l.owner?.email?.toLowerCase().includes(q) ||
+    l.owner?.phone?.toLowerCase().includes(q)
+  ) : licenses;
+
+  tableBody.innerHTML = filtered.map(lic => renderRow(lic)).join("");
+}
+
+function renderRow(lic){
+  const status = lic.status || "pending";
+  const devices = lic.devices || [];
+  const pcCount = devices.filter(d=>d.kind==="pc").length;
+  const phoneCount = devices.filter(d=>d.kind==="phone").length;
+  const maxPc = lic.maxDevices?.pc ?? 1;
+  const maxPhone = lic.maxDevices?.phone ?? 1;
+
+  return `
+  <tr data-code="${escapeHtml(lic.code)}">
+    <td><code style="font-size:.8rem">${escapeHtml(lic.code)}</code></td>
+    <td>
+      <div style="font-weight:500">${escapeHtml(lic.owner?.name || "—")}</div>
+      <div style="font-size:.75rem;color:var(--fg-muted)">${escapeHtml(lic.owner?.email || "—")}</div>
+      ${lic.owner?.phone ? `<div style="font-size:.7rem;color:var(--fg-muted)">${escapeHtml(lic.owner.phone)}</div>` : ""}
+    </td>
+    <td><span class="badge badge-${status}">${status}</span></td>
+    <td>
+      <span class="device-tag pc">💻 ${pcCount}/${maxPc}</span>
+      <span class="device-tag phone">📱 ${phoneCount}/${maxPhone}</span>
+    </td>
+    <td style="font-size:.75rem;color:var(--fg-muted);white-space:nowrap">${formatRelative(lic.updatedAt || lic.createdAt)}</td>
+    <td>
+      <div class="actions-cell">
+        <button class="btn btn-ghost btn-sm" onclick="openDetail('${escapeHtml(lic.code)}')" title="View Details">👁️</button>
+        <button class="btn btn-ghost btn-sm" onclick="openDeviceDrawer('${escapeHtml(lic.code)}')" title="Manage Devices">📱</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyCode('${escapeHtml(lic.code)}')" title="Copy Code">📋</button>
+        ${userRole==="superadmin" ? `<button class="btn btn-danger btn-sm" onclick="confirmDelete('${escapeHtml(lic.code)}')" title="Delete License">🗑️</button>` : ""}
+      </div>
+    </td>
+  </tr>
+  `;
+}
+
+function updatePagination(first, last, hasNext){
+  prevPage.disabled = currentPage <= 1;
+  nextPage.disabled = !hasNext;
+  pageInfo.textContent = `Page ${currentPage}`;
+}
+
+prevPage.addEventListener("click", ()=>{ if(currentPage>1){ currentPage--; loadLicenses(); }});
+nextPage.addEventListener("click", ()=>{ currentPage++; loadLicenses(); });
+
+// ============ SEARCH & TABS ============
+let searchDebounce;
+searchInput.addEventListener("input", e=>{
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(()=>{
+    searchQuery = e.target.value.trim();
+    currentPage = 1;
+    docCache.clear();
+    loadLicenses(true);
+  }, 250);
+});
+
+$$(".tab", tabsEl).forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    $$(".tab", tabsEl).forEach(b=>{b.classList.remove("active"); b.setAttribute("aria-selected","false")});
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected","true");
+    currentTab = btn.dataset.tab;
+    currentPage = 1;
+    docCache.clear();
+    loadLicenses(true);
+  });
+});
+
+// ============ MODALS / DRAWER ============
+function openModal(title, bodyHtml, footerHtml=""){
+  modalTitle.textContent = title;
+  modalBody.innerHTML = bodyHtml;
+  modalFooter.innerHTML = footerHtml;
+  modalOverlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(){
+  modalOverlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+modalClose.addEventListener("click", closeModal);
+modalOverlay.addEventListener("click", e=>{ if(e.target===modalOverlay) closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); closeDrawer(); });
+
+function openDrawer(){
+  deviceDrawer.classList.add("open");
+}
+function closeDrawer(){
+  deviceDrawer.classList.remove("open");
+  currentDeviceContext = null;
+}
+drawerClose.addEventListener("click", closeDrawer);
+
+let currentDetailCode = null;
+let currentDeviceContext = null; // {code, device}
+
+async function openDetail(code){
+  currentDetailCode = code;
+  const docRef = doc(db, "licenses", code);
+  const snap = await getDoc(docRef);
+  if(!snap.exists()){
+    showToast("লাইসেন্স পাওয়া যায়নি", "error");
+    return;
+  }
+  const data = snap.data();
+  openModal(
+    `লাইসেন্স: ${escapeHtml(code)}`,
+    renderDetailHtml(data),
+    renderDetailFooter(data)
+  );
+}
+
+function renderDetailHtml(d){
+  const devices = d.devices || [];
+  const pcCount = devices.filter(x=>x.kind==="pc").length;
+  const phoneCount = devices.filter(x=>x.kind==="phone").length;
+  const maxPc = d.maxDevices?.pc ?? 1;
+  const maxPhone = d.maxDevices?.phone ?? 1;
+
+  return `
+  <div class="grid grid-2" style="margin-bottom:1rem">
+    <div>
+      <div class="label">কোড</div>
+      <code style="word-break:break-all">${escapeHtml(d.code)}</code>
+    </div>
+    <div>
+      <div class="label">স্ট্যাটাস</div>
+      <span class="badge badge-${d.status}">${d.status}</span>
+    </div>
+    <div>
+      <div class="label">ওয়নার</div>
+      <div>${escapeHtml(d.owner?.name || "—")}</div>
+    </div>
+    <div>
+      <div class="label">ইমেইল</div>
+      <div>${escapeHtml(d.owner?.email || "—")}</div>
+    </div>
+    <div>
+      <div class="label">ফোন</div>
+      <div>${escapeHtml(d.owner?.phone || "—")}</div>
+    </div>
+    <div>
+      <div class="label">ডিভাইস লিমিট</div>
+      <div>PC: ${pcCount}/${maxPc} | Phone: ${phoneCount}/${maxPhone}</div>
+    </div>
+    <div>
+      <div class="label">তৈরি</div>
+      <div>${formatDate(d.createdAt)}</div>
+    </div>
+    <div>
+      <div class="label">শেষ আপডেট</div>
+      <div>${formatDate(d.updatedAt || d.activatedAt)}</div>
+    </div>
+  </div>
+  <hr style="border-color:var(--border);margin:1rem 0">
+  <h4 style="margin-bottom:.75rem">রেজিস্টার্ড ডিভাইস (${devices.length})</h4>
+  ${devices.length ? `
+  <div style="max-height:300px;overflow:auto">
+    ${devices.map((dev,i)=>`
+    <div class="card" style="margin-bottom:.5rem;padding:.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem">
+        <span class="device-tag ${dev.kind}">${dev.kind==="pc"?"💻":"📱"} ${dev.kind.toUpperCase()}</span>
+        <span style="font-size:.7rem;color:var(--fg-muted)">${escapeHtml(dev.id)}</span>
+      </div>
+      <div class="key-value"><span class="key">Fingerprint</span><span class="value">${escapeHtml(dev.fp)}</span></div>
+      <div class="key-value"><span class="key">नाम</span><span class="value">${escapeHtml(dev.name || "—")}</span></div>
+      <div class="key-value"><span class="key">রেজিস্টার্ড</span><span class="value">${formatDate(dev.registeredAt)}</span></div>
+      <div class="key-value"><span class="key">শেষ চেক</span><span class="value">${formatDate(dev.lastCheckAt) || "—"}</span></div>
+      ${dev.ipAddress ? `<div class="key-value"><span class="key">IP</span><span class="value">${escapeHtml(dev.ipAddress)}</span></div>` : ""}
+      <div style="margin-top:.5rem;display:flex;gap:.35rem">
+        <button class="btn btn-ghost btn-sm" onclick="openDeviceDrawer('${escapeHtml(d.code)}', ${i})">দেখুন</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmRevokeDevice('${escapeHtml(d.code)}', ${i})">রিভোক</button>
+      </div>
+    </div>
+    `).join("")}
+  </div>
+  ` : `<p style="color:var(--fg-muted);text-align:center;padding:1rem">কোনো ডিভাইস রেজিস্টার্ড নেই</p>`}
+  `;
+}
+
+function renderDetailFooter(d){
+  const canEdit = userRole === "superadmin" || userRole === "admin";
+  if(!canEdit) return "";
+  return `
+    <button class="btn btn-primary" onclick="editLicense('${escapeHtml(d.code)}')">✏️ সম্পাদনা</button>
+    <button class="btn btn-ghost" onclick="closeModal()">বন্ধ</button>
+  `;
+}
+
+async function openDeviceDrawer(code, deviceIndex=null){
+  const docRef = doc(db, "licenses", code);
+  const snap = await getDoc(docRef);
+  if(!snap.exists()){
+    showToast("লাইসেন্স পাওয়া যায়নি", "error");
+    return;
+  }
+  const data = snap.data();
+  const devices = data.devices || [];
+  if(deviceIndex !== null && devices[deviceIndex]){
+    currentDeviceContext = {code, index:deviceIndex, device:devices[deviceIndex]};
+    renderSingleDevice(devices[deviceIndex]);
+  }else{
+    currentDeviceContext = {code, index:null, device:null};
+    renderDeviceList(data);
+  }
+  openDrawer();
+}
+
+function renderDeviceList(data){
+  const devices = data.devices || [];
+  drawerBody.innerHTML = `
+    <h4 style="margin-bottom:1rem">লাইসেন্স: ${escapeHtml(data.code)} — ডিভাইস তালিকা (${devices.length})</h4>
+    ${devices.length ? devices.map((dev,i)=>`
+      <div class="card" style="margin-bottom:.5rem;padding:.75rem">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span class="device-tag ${dev.kind}">${dev.kind==="pc"?"💻":"📱"} ${dev.kind.toUpperCase()}</span>
+            ${dev.name ? `<span style="margin-left:.5rem;font-weight:500">${escapeHtml(dev.name)}</span>` : ""}
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="openDeviceDrawer('${escapeHtml(data.code)}', ${i})">দেখুন</button>
+        </div>
+        <div style="font-size:.7rem;color:var(--fg-muted);margin-top:.3rem;font-family:var(--mono)">${escapeHtml(dev.id)}</div>
+      </div>
+    `).join("") : `<p style="color:var(--fg-muted);text-align:center;padding:1rem">কোনো ডিভাইস নেই</p>`}
+  `;
+}
+
+function renderSingleDevice(dev){
+  drawerBody.innerHTML = `
+    <div class="key-value"><span class="key">Device ID</span><span class="value">${escapeHtml(dev.id)}</span></div>
+    <div class="key-value"><span class="key">Fingerprint</span><span class="value">${escapeHtml(dev.fp)}</span></div>
+    <div class="key-value"><span class="key">Type</span><span class="value"><span class="device-tag ${dev.kind}">${dev.kind==="pc"?"💻":"📱"} ${dev.kind.toUpperCase()}</span></span></div>
+    <div class="key-value"><span class="key">Name</span><span class="value">${escapeHtml(dev.name || "—")}</span></div>
+    <div class="key-value"><span class="key">Registered</span><span class="value">${formatDate(dev.registeredAt)}</span></div>
+    <div class="key-value"><span class="key">Last Check</span><span class="value">${formatDate(dev.lastCheckAt) || "—"}</span></div>
+    ${dev.ipAddress ? `<div class="key-value"><span class="key">IP Address</span><span class="value">${escapeHtml(dev.ipAddress)}</span></div>` : ""}
+    ${dev.userAgent ? `<div class="key-value"><span class="key">User Agent</span><span class="value">${escapeHtml(dev.userAgent)}</span></div>` : ""}
+  `;
+  btnRevokeDevice.style.display = "inline-flex";
+  btnRevokeDevice.onclick = () => confirmRevokeDevice(currentDeviceContext.code, currentDeviceContext.index);
+}
+
+// ============ ACTIONS ============
+function copyCode(code){
+  navigator.clipboard.writeText(code).then(()=>showToast("কোড কপি হয়েছে: "+code)).catch(()=>showToast("কপি ব্যর্থ", "error"));
+}
+
+function confirmDelete(code){
+  openModal(
+    "লাইসেন্স মুছুন?",
+    `<div class="confirm-dialog"><h4>⚠️ সম্বলOnce deleted, this cannot be undone.</h4><p>কোড: <code>${escapeHtml(code)}</code> — এটি permanantly মুছে যাবে।</p></div>`,
+    `<button class="btn btn-danger" onclick="deleteLicense('${escapeHtml(code)}')">হ্যাঁ, মুছুন</button><button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>`
+  );
+}
+
+async function deleteLicense(code){
+  try{
+    await deleteDoc(doc(db, "licenses", code));
+    await logAudit("delete", code, {});
+    showToast("লাইসেন্স মুছে ফেলা হয়েছে", "success");
+    closeModal();
+    docCache.clear();
+    loadLicenses(true);
+    loadStats();
+  }catch(err){
+    showToast("মুছে ফেলা ব্যর্থ: "+err.message, "error");
+  }
+}
+
+function confirmRevokeDevice(code, index){
+  openModal(
+    "ডিভাইস রিভোক করুন?",
+    `<div class="confirm-dialog"><h4>⚠️ এই ডিভাইসটি রিভোক করবেন?</h4><p>ইউজার আর এই ডিভাইস থেকে অ্যাপ ব্যবহার করতে পারবে না। ডিভাইস আইডি ভিন্ন হলে সে আবার লগইন করতে পারবে (যদি লিমিট পূরণ না হয়)।</p></div>`,
+    `<button class="btn btn-danger" onclick="revokeDevice('${escapeHtml(code)}', ${index})">হ্যাঁ, রিভোক</button><button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>`
+  );
+}
+
+async function revokeDevice(code, index){
+  try{
+    const docRef = doc(db, "licenses", code);
+    const snap = await getDoc(docRef);
+    if(!snap.exists()) throw new Error("License not found");
+    const data = snap.data();
+    const devices = data.devices || [];
+    const removed = devices.splice(index, 1)[0];
+    await updateDoc(docRef, {devices, updatedAt: serverTimestamp()});
+    await logAudit("reset_device", code, {deviceId: removed.id, kind: removed.kind});
+    showToast("ডিভাইস রিভোক করা হয়েছে", "success");
+    closeModal();
+    closeDrawer();
+    docCache.clear();
+    loadLicenses(true);
+  }catch(err){
+    showToast("রিভোক ব্যর্থ: "+err.message, "error");
+  }
+}
+
+async function editLicense(code){
+  const docRef = doc(db, "licenses", code);
+  const snap = await getDoc(docRef);
+  if(!snap.exists()) return;
+  const data = snap.data();
+
+  openModal(
+    `লাইসেন্স সম্পাদনা: ${escapeHtml(code)}`,
+    `
+    <div class="grid grid-2">
+      <div class="form-group"><label class="label">নাম</label><input type="text" id="editName" class="input" value="${escapeHtml(data.owner?.name||"")}"></div>
+      <div class="form-group"><label class="label">ইমেইল</label><input type="email" id="editEmail" class="input" value="${escapeHtml(data.owner?.email||"")}"></div>
+      <div class="form-group"><label class="label">ফোন</label><input type="text" id="editPhone" class="input" value="${escapeHtml(data.owner?.phone||"")}"></div>
+      <div class="form-group"><label class="label">স্ট্যাটাস</label><select id="editStatus" class="input select"><option value="pending" ${data.status==="pending"?"selected":""}>Pending</option><option value="active" ${data.status==="active"?"selected":""}>Active</option><option value="blocked" ${data.status==="blocked"?"selected":""}>Blocked</option></select></div>
+      <div class="form-group"><label class="label">Max PC</label><input type="number" id="editMaxPc" class="input" min="1" max="10" value="${data.maxDevices?.pc||1}"></div>
+      <div class="form-group"><label class="label">Max Phone</label><input type="number" id="editMaxPhone" class="input" min="1" max="10" value="${data.maxDevices?.phone||1}"></div>
+    </div>
+    <div class="form-group" style="margin-top:1rem"><label class="label">নোটস</label><textarea id="editNotes" class="input" rows="3">${escapeHtml(data.metadata?.notes||"")}</textarea></div>
+    `,
+    `<button class="btn btn-primary" onclick="saveLicenseEdit('${escapeHtml(code)}')">💾 সংরক্ষণ</button><button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>`
+  );
+}
+
+async function saveLicenseEdit(code){
+  try{
+    const docRef = doc(db, "licenses", code);
+    const updates = {
+      "owner.name": document.getElementById("editName").value.trim(),
+      "owner.email": document.getElementById("editEmail").value.trim(),
+      "owner.phone": document.getElementById("editPhone").value.trim(),
+      status: document.getElementById("editStatus").value,
+      "maxDevices.pc": parseInt(document.getElementById("editMaxPc").value) || 1,
+      "maxDevices.phone": parseInt(document.getElementById("editMaxPhone").value) || 1,
+      "metadata.notes": document.getElementById("editNotes").value.trim(),
+      updatedAt: serverTimestamp()
+    };
+    await updateDoc(docRef, updates);
+    await logAudit("update_owner", code, updates);
+    showToast("লাইসেন্স আপডেট করা হয়েছে", "success");
+    closeModal();
+    docCache.clear();
+    loadLicenses(true);
+  }catch(err){
+    showToast("সংরক্ষণ ব্যর্থ: "+err.message, "error");
+  }
+}
+
+async function logAudit(action, code, details){
+  if(!currentUser) return;
+  try{
+    const batch = writeBatch(db);
+    batch.set(doc(collection(db, "auditLogs")), {
+      timestamp: serverTimestamp(),
+      action,
+      code,
+      adminId: currentUser.email,
+      details,
+      ipAddress: "",
+      userAgent: navigator.userAgent
+    });
+    await batch.commit();
+  }catch(err){
+    console.warn("Audit log failed:", err);
+  }
+}
+
+async function initializeSystem(user) {
+  if (user.email !== "bikerbuzzsohel@gmail.com") return;
+  try {
+    // Admin check
+    const adminRef = doc(db, "adminUsers", "bikerbuzzsohel@gmail.com");
+    const adminSnap = await getDoc(adminRef);
+    if (!adminSnap.exists()) {
+      await setDoc(adminRef, {
+        email: "bikerbuzzsohel@gmail.com",
+        displayName: "Sohel Rana",
+        role: "superadmin",
+        createdAt: serverTimestamp(),
+        isActive: true
+      });
+      console.log("Admin initialized");
+    }
+
+    // License check
+    const licSnap = await getDocs(query(collection(db, "licenses"), limit(1)));
+    if (licSnap.empty) {
+      await setDoc(doc(db, "licenses", "CCS-ABCD-EFGH-IJKL"), {
+        code: "CCS-ABCD-EFGH-IJKL",
+        aesKey: "bXlzZWNyZXRrZXlzdHJpbmd3aXRoMzJieXRlcw==",
+        status: "active",
+        maxDevices: { pc: 1, phone: 1 },
+        devices: [],
+        owner: { name: "Sohel Rana", email: "sohel@example.com", phone: "01874216522" },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+        metadata: { source: "manual", notes: "Auto-generated system sample", tags: ["vip"] }
+      });
+      console.log("Sample license initialized");
+    }
+  } catch (err) {
+    console.error("System init error:", err);
+  }
+}
+
+async function handleAddNewLicense() {
+  openModal(
+    "নতুন লাইসেন্স তৈরি",
+    `
+    <div class="grid grid-2">
+      <div class="form-group"><label class="label">কোড</label><input type="text" id="newCode" class="input" placeholder="CCS-XXXX-XXXX-XXXX"></div>
+      <div class="form-group"><label class="label">ওয়নার নাম</label><input type="text" id="newName" class="input"></div>
+      <div class="form-group"><label class="label">ইমেইল</label><input type="email" id="newEmail" class="input"></div>
+      <div class="form-group"><label class="label">ফোন</label><input type="text" id="newPhone" class="input"></div>
+      <div class="form-group"><label class="label">স্ট্যাটাস</label><select id="newStatus" class="input select"><option value="pending">Pending</option><option value="active">Active</option></select></div>
+      <div class="form-group"><label class="label">Max PC</label><input type="number" id="newMaxPc" class="input" value="1"></div>
+      <div class="form-group"><label class="label">Max Phone</label><input type="number" id="newMaxPhone" class="input" value="1"></div>
+    </div>
+    `,
+    `<button class="btn btn-primary" onclick="createLicense()">তৈরি করুন</button><button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>`
+  );
+}
+
+async function createLicense() {
+  const code = document.getElementById("newCode").value.trim();
+  const name = document.getElementById("newName").value.trim();
+  const email = document.getElementById("newEmail").value.trim();
+  const phone = document.getElementById("newPhone").value.trim();
+  const status = document.getElementById("newStatus").value;
+  const pc = parseInt(document.getElementById("newMaxPc").value);
+  const phoneLimit = parseInt(document.getElementById("newMaxPhone").value);
+
+  if(!code || !name || !email) { showToast("কোড, নাম এবং ইমেইল বাধ্যতামূলক!", "error"); return; }
+  try {
+    await setDoc(doc(db, "licenses", code), {
+      code,
+      aesKey: "bXlzZWNyZXRrZXlzdHJpbmd3aXRoMzJieXRlcw==", // Default/Placeholder
+      status,
+      maxDevices: { pc, phone: phoneLimit },
+      devices: [],
+      owner: { name, email, phone },
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      metadata: { source: "admin", notes: "Manual creation", tags: [] }
+    });
+    await logAudit("create", code, {email});
+    showToast("লাইসেন্স তৈরি হয়েছে", "success");
+    closeModal();
+    docCache.clear();
+    loadLicenses(true);
+    loadStats();
+  } catch(err) { showToast("তৈরি ব্যর্থ: "+err.message, "error"); }
+}
+
+
+// Expose to global for inline onclick
+window.openDetail = openDetail;
+window.openDeviceDrawer = openDeviceDrawer;
+window.copyCode = copyCode;
+window.confirmDelete = confirmDelete;
+window.confirmRevokeDevice = confirmRevokeDevice;
+window.editLicense = editLicense;
+window.saveLicenseEdit = saveLicenseEdit;
+window.deleteLicense = deleteLicense;
+window.revokeDevice = revokeDevice;
+window.handleAddNewLicense = handleAddNewLicense;
+window.createLicense = createLicense;
+</script>
+</body>
+</html>
