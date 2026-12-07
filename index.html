@@ -293,7 +293,7 @@ const SUPERADMIN_EMAILS = ["bikerbuzzsohel@gmail.com"];
 //    যাচাই: node tools/check_key.js <আপনার-key>
 //    পুরনো সার্ভার থেকে recovery: node tools/recover_key.js <বৈধ-কোড>
 //    functions/index.js-এও একই key রাখতে হবে (SHARED_AES_KEY_B64 বা AES_KEY secret)।
-const SHARED_AES_KEY_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; // ← আসল 32-বাইট Base64 key বসান
+const SHARED_AES_KEY_B64 = "NCj2R2O3n9OiJwuHtuhp0V+VWKiefdI6KAh+8X/Kur8="; // ← নতুন 32-বাইট strong key (payload-এ এই key দিয়েই re-encrypt করতে হবে: node tools/encrypt_payload.js)
 
 // ============ INIT ============
 const app = initializeApp(FIREBASE_CONFIG);
