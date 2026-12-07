@@ -967,7 +967,7 @@ async function handleAddNewLicense() {
     "নতুন লাইসেন্স তৈরি",
     `
     <div class="grid grid-2">
-      <div class="form-group"><label class="label">কোড</label><input type="text" id="newCode" class="input" placeholder="CCS-XXXX-XXXX-XXXX"></div>
+      <div class="form-group"><label class="label">লাইসেন্স কোড (অটো-জেনারেটেড)</label><div style="display:flex;gap:8px;align-items:center"><input type="text" id="newCode" class="input" readonly value="${genLicenseCode()}" style="font-family:monospace;letter-spacing:1px"><button class="btn btn-ghost" type="button" onclick="regenNewCode()" title="নতুন কোড জেনারেট">🔄</button></div></div>
       <div class="form-group"><label class="label">ওয়নার নাম</label><input type="text" id="newName" class="input"></div>
       <div class="form-group"><label class="label">ইমেইল</label><input type="email" id="newEmail" class="input"></div>
       <div class="form-group"><label class="label">ফোন</label><input type="text" id="newPhone" class="input"></div>
@@ -978,6 +978,20 @@ async function handleAddNewLicense() {
     `,
     `<button class="btn btn-primary" onclick="createLicense()">তৈরি করুন</button><button class="btn btn-ghost" onclick="closeModal()">বাতিল</button>`
   );
+}
+
+// Random CCS-XXXX-XXXX-XXXX (unreserved base32-style chars, no O/I/0/1)
+const LICENSE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function genLicenseCode() {
+  const seg = () => {
+    let s = "";
+    for (let i = 0; i < 4; i++) s += LICENSE_ALPHABET[Math.floor(Math.random() * LICENSE_ALPHABET.length)];
+    return s;
+  };
+  return "CCS-" + seg() + "-" + seg() + "-" + seg();
+}
+function regenNewCode() {
+  document.getElementById("newCode").value = genLicenseCode();
 }
 
 async function createLicense() {
@@ -1004,7 +1018,17 @@ async function createLicense() {
     });
     await logAudit("create", code, {email});
     showToast("লাইসেন্স তৈরি হয়েছে", "success");
-    closeModal();
+    modalTitle.textContent = "লাইসেন্স তৈরি হয়েছে ✅";
+    modalBody.innerHTML = `
+      <div style="text-align:center;padding:8px 0">
+        <div style="font-size:13px;color:var(--fg-muted);margin-bottom:10px">এই কোডটি কপি করে ইউজারকে দিন। ইউজার এটি studio.html-এর লক স্ক্রিনে পেস্ট করলেই প্রজেক্ট ওপেন হবে।</div>
+        <input type="text" id="createdCode" class="input" readonly value="${code}" style="width:100%;font-family:monospace;font-size:10px;letter-spacing:2px;text-align:center;margin-bottom:12px">
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="copyCode(document.getElementById('createdCode').value)">📋 কোড কপি করুন</button>
+        </div>
+        <div style="margin-top:14px;font-size:11px;color:var(--fg-muted)">Owner: ${name} · ${email || "—"} · ${phone || "—"} · Status: ${status}</div>
+      </div>`;
+    modalFooter.innerHTML = `<button class="btn btn-ghost" onclick="closeModal()">ঠিক আছে</button>`;
     docCache.clear();
     loadLicenses(true);
     loadStats();
@@ -1022,6 +1046,7 @@ window.editLicense = editLicense;
 window.saveLicenseEdit = saveLicenseEdit;
 window.deleteLicense = deleteLicense;
 window.revokeDevice = revokeDevice;
+window.regenNewCode = regenNewCode;
 window.handleAddNewLicense = handleAddNewLicense;
 window.createLicense = createLicense;
 </script>
