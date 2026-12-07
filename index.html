@@ -282,6 +282,19 @@ const FIREBASE_CONFIG = {
 // Admin emails (superadmin)
 const SUPERADMIN_EMAILS = ["bikerbuzzsohel@gmail.com"];
 
+// ============ SHARED AES KEY ============
+// studio.html-এর #ccs-payload build-time-এ একটা গ্লোবাল 32-বাইট AES-GCM key
+// দিয়ে encrypt করা। নতুন license তৈরির সময় প্রতিটি doc-এ এই একই key
+// বসাতে হয় — random key দিলে client-এ embedded payload decrypt হবে না।
+//
+// ⚠️ নিচের placeholder (32-বাইট, structurally-valid) আপনার আসল 32-বাইট
+//    Base64 key দিয়ে বদলান:
+//      const SHARED_AES_KEY_B64 = "<আপনার-আসল-32-বাইট-key>";
+//    যাচাই: node tools/check_key.js <আপনার-key>
+//    পুরনো সার্ভার থেকে recovery: node tools/recover_key.js <বৈধ-কোড>
+//    functions/index.js-এও একই key রাখতে হবে (SHARED_AES_KEY_B64 বা AES_KEY secret)।
+const SHARED_AES_KEY_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="; // ← আসল 32-বাইট Base64 key বসান
+
 // ============ INIT ============
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
@@ -933,11 +946,11 @@ async function initializeSystem(user) {
     if (licSnap.empty) {
       await setDoc(doc(db, "licenses", "CCS-ABCD-EFGH-IJKL"), {
         code: "CCS-ABCD-EFGH-IJKL",
-        aesKey: "bXlzZWNyZXRrZXlzdHJpbmd3aXRoMzJieXRlcw==",
+        aesKey: SHARED_AES_KEY_B64,
         status: "active",
         maxDevices: { pc: 1, phone: 1 },
         devices: [],
-        owner: { name: "Sohel Rana", email: "sohel@example.com", phone: "01874216522" },
+        owner: { name: "Sohel Rana", email: "sohel@example.com", phone: "919064827025" },
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         metadata: { source: "manual", notes: "Auto-generated system sample", tags: ["vip"] }
@@ -980,7 +993,7 @@ async function createLicense() {
   try {
     await setDoc(doc(db, "licenses", code), {
       code,
-      aesKey: "bXlzZWNyZXRrZXlzdHJpbmd3aXRoMzJieXRlcw==", // Default/Placeholder
+      aesKey: SHARED_AES_KEY_B64, // shared 32-byte key — শিয়ার্ড key, random নয়
       status,
       maxDevices: { pc, phone: phoneLimit },
       devices: [],
